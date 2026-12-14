@@ -97,7 +97,7 @@ curl -X PUT http://localhost:8080/api/v1/notes/1 \
 
 2. **Two-Layer Optimistic Locking (`version` Check + JPA `@Version`)**
    - *Choice:* `PUT /api/v1/notes/{id}` requires the caller to pass the note's current `version`. The service explicitly compares `request.version()` against the persisted entity before updating, and Hibernate's `@Version` enforces `WHERE version = ?` at the SQL layer—both returning `409 Conflict` via `ProblemDetail`.
-   - *Tradeoff:* Adds one required field to update payloads, but prevents silent lost updates when two teammates edit the same note—both for stale client tabs and simultaneous in-flight requests—without the complexity of WebSockets/CRDTs.
+   - *Tradeoff:* Adds one required field to update payloads, but prevents silent lost updates when two teammates edit the same note—both for stale client tabs and simultaneous in-flight requests—without the complexity of real-time collaborative editing.
 
 3. **Zero-Setup H2 (PostgreSQL Mode) + Flyway as Schema Source of Truth**
    - *Choice:* Used in-memory H2 configured with `MODE=PostgreSQL` and `spring.jpa.hibernate.ddl-auto=validate`, with all DDL managed strictly in Flyway migrations.
