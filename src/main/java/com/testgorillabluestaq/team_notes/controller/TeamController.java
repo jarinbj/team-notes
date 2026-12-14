@@ -1,8 +1,8 @@
 package com.testgorillabluestaq.team_notes.controller;
 
-import com.testgorillabluestaq.team_notes.domain.TeamMember;
 import com.testgorillabluestaq.team_notes.dto.AddMemberRequest;
 import com.testgorillabluestaq.team_notes.dto.CreateTeamRequest;
+import com.testgorillabluestaq.team_notes.dto.TeamMemberResponse;
 import com.testgorillabluestaq.team_notes.dto.TeamResponse;
 import com.testgorillabluestaq.team_notes.service.TeamService;
 import com.testgorillabluestaq.team_notes.service.UserAuthService;
@@ -46,7 +46,7 @@ public class TeamController {
     }
 
     @GetMapping("/{teamId}/members")
-    public List<TeamMember> listMembers(
+    public List<TeamMemberResponse> listMembers(
             @RequestHeader("X-User-Id") Long userId,
             @PathVariable Long teamId) {
         return teamService.listMembers(authService.requireUser(userId), teamId);

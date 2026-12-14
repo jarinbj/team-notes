@@ -5,7 +5,9 @@ import com.testgorillabluestaq.team_notes.domain.TeamMember;
 import com.testgorillabluestaq.team_notes.domain.TeamMemberId;
 import com.testgorillabluestaq.team_notes.dto.AddMemberRequest;
 import com.testgorillabluestaq.team_notes.dto.CreateTeamRequest;
+import com.testgorillabluestaq.team_notes.dto.TeamMemberResponse;
 import com.testgorillabluestaq.team_notes.dto.TeamResponse;
+import com.testgorillabluestaq.team_notes.exception.BadRequestException;
 import com.testgorillabluestaq.team_notes.exception.ConflictException;
 import com.testgorillabluestaq.team_notes.exception.ForbiddenException;
 import com.testgorillabluestaq.team_notes.exception.NotFoundException;
@@ -91,15 +93,23 @@ public class TeamService {
             role = request.role().trim().toUpperCase();
         }
 
+        if (!role.equals("ADMIN") && !role.equals("MEMBER")) {
+            throw new BadRequestException("Invalid role '" + request.role() + "'. Allowed values are ADMIN or MEMBER.");
+        }
+
         teamMemberRepository.save(new TeamMember(teamId, request.userId(), role));
     }
 
     @Transactional(readOnly = true)
-    public List<TeamMember> listMembers(Long requesterId, Long teamId) {
+    public List<TeamMemberResponse> listMembers(Long requesterId, Long teamId) {
         if (!teamMemberRepository.existsByIdTeamIdAndIdUserId(teamId, requesterId)) {
             throw new ForbiddenException("You are not a member of team " + teamId);
         }
 
-        return teamMemberRepository.findAllByIdTeamId(teamId);
+        List<TeamMemberResponse> responses = new ArrayList<>();
+        for (TeamMember member : teamMemberRepository.findAllByIdTeamId(teamId)) {
+            responses.add(TeamMemberResponse.from(member));
+        }
+        return responses;
     }
 }

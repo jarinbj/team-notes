@@ -99,4 +99,22 @@ class TeamControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/teams/2/members").header("X-User-Id", 1))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void addMember_invalidRole_returns400_andListMembersReturnsFlatDto() throws Exception {
+        String invalidRole = """
+            {"userId": 3, "role": "SUPERADMIN"}
+            """;
+        mockMvc.perform(post("/api/v1/teams/1/members")
+                        .header("X-User-Id", 1)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(invalidRole))
+                .andExpect(status().isBadRequest());
+
+        // Confirm flat TeamMemberResponse structure (userId at top level, not nested under id)
+        mockMvc.perform(get("/api/v1/teams/1/members").header("X-User-Id", 1))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].teamId").value(1))
+                .andExpect(jsonPath("$[0].userId").exists());
+    }
 }
