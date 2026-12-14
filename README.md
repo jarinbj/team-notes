@@ -10,6 +10,10 @@ A RESTful backend service for capturing, searching, and collaborating on notes s
 
 ## Quick Start
 
+### Prerequisites
+- **Java 25 (JDK 25)** — verify with `java -version` (install via [Adoptium Temurin](https://adoptium.net/), `brew install openjdk@25`, or `winget install EclipseAdoptium.Temurin.25.JDK`).
+- **No Maven or database install required** — the included Maven Wrapper (`./mvnw`) downloads Maven and all dependencies automatically on first run, and the app runs against an embedded in-memory H2 database.
+
 ### Run the Service
 ```bash
 # macOS / Linux
@@ -18,7 +22,15 @@ A RESTful backend service for capturing, searching, and collaborating on notes s
 # Windows (PowerShell)
 .\mvnw.cmd spring-boot:run
 ```
-The service starts on `http://localhost:8080`. Flyway automatically creates the schema (`V1__init.sql`) and seeds sample data (`V2__seed_data.sql`).
+*(First run may take 15–30 seconds while dependencies download.)*
+
+The service starts on `http://localhost:8080` and Flyway automatically creates the schema (`V1__init.sql`) and seeds sample data (`V2__seed_data.sql`). Verify it is running:
+```bash
+curl http://localhost:8080/health
+# Expected: {"status":"ok"}
+```
+
+*(Optional)* Inspect the live in-memory database at `http://localhost:8080/h2-console` using JDBC URL `jdbc:h2:mem:teamnotes`, user `sa`, and an empty password.
 
 ### Run the Tests
 ```bash
