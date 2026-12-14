@@ -109,10 +109,10 @@ curl -X PUT http://localhost:8080/api/v1/notes/1 \
 
 ## What I Would Change, Add, or Stop Doing With More Time
 
-- **Stop doing:** Accepting a raw `X-User-Id` header and storing tags as a comma-separated string (`tags VARCHAR(500)`). I would replace the header with Spring Security + OIDC/JWT and normalize tags into a `note_tags` table (or Postgres `TEXT[]` with a GIN index) for exact tag filtering.
-- **Change:** Swap H2 for PostgreSQL (with Testcontainers for integration tests), add pagination (`Pageable`) to `GET /api/v1/notes`, and decide with stakeholders whether cross-team `GET /notes/{id}` should return `404` instead of `403` to avoid leaking resource IDs.
+- **Stop doing:** Accepting a raw `X-User-Id` header and storing tags as a comma-separated string (`tags VARCHAR(500)`). I would replace the header with Spring Security + OIDC/JWT and normalize tags into a dedicated `note_tags` join table for indexed, exact tag filtering.
+- **Change:** Swap H2 for PostgreSQL (moving `V2__seed_data.sql` to a local-only Flyway profile), add pagination (`Pageable`) to `GET /api/v1/notes`, and decide with stakeholders whether cross-team `GET /notes/{id}` should return `404` instead of `403` to avoid leaking resource IDs.
 - **Add:**
   - **Note revision history / audit log** (append-only `note_revisions` table) and **soft deletes** so teams can recover accidental changes.
-  - **Full-text search** (`tsvector` + GIN index in Postgres) instead of `LIKE '%q%'` scans.
+  - **Full-text search** (database full-text indexing or a dedicated search engine) instead of `LIKE '%q%'` scans, which force full-table scans as note volume grows.
   - **OpenAPI / Swagger UI** (`springdoc-openapi`) and a `Dockerfile` for containerized deployment.
   - **Rate limiting and structured logging** with correlation IDs.
