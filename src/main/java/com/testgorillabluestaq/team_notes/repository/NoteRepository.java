@@ -8,8 +8,6 @@ import java.util.Collection;
 import java.util.List;
 
 public interface NoteRepository extends JpaRepository<Note, Long> {
-    List<Note> findByTeamIdInOrderByUpdatedAtDesc(Collection<Long> teamIds);
-
     @Query("""
         SELECT n FROM Note n
         WHERE n.teamId IN :teamIds
